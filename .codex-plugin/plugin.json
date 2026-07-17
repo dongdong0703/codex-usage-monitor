@@ -1,0 +1,27 @@
+{
+  "name": "codex-usage-monitor",
+  "version": "0.3.0",
+  "description": "Native Windows Codex quota snapshots, project token analytics, and token activity.",
+  "author": {
+    "name": "dongdong",
+    "url": "https://github.com/dongdong0703"
+  },
+  "license": "MIT",
+  "keywords": ["codex", "usage", "tokens", "windows", "privacy"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Codex 用量监控",
+    "shortDescription": "本地查看配额快照与项目 Token 活动",
+    "longDescription": "Windows 原生桌面用量监控：以 WPF 仪表盘按项目汇总 Codex Token、列出模型调用活动，并显示最近记录的配额窗口和重置时间。不会打开网页、读取认证信息或上传数据。",
+    "developerName": "dongdong",
+    "category": "Productivity",
+    "capabilities": ["Interactive", "Read"],
+    "defaultPrompt": [
+      "查看 Codex 当前剩余用量和数据新鲜度。",
+      "分析本地项目最近 7 天的 Token 用量。",
+      "打开 Codex 用量监控仪表盘。"
+    ],
+    "brandColor": "#6952E8"
+  }
+}

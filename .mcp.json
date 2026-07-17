@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "usage-monitor": {
+      "command": ".\\bin\\win-x64\\codex-usage-monitor.exe",
+      "args": ["--mcp"],
+      "cwd": "."
+    }
+  }
+}

@@ -1,0 +1,32 @@
+# Build and package outputs
+/artifacts/
+/bin/
+/release/*.exe
+/release/*.sha256
+/release/SHA256.txt
+src/**/bin/
+src/**/obj/
+*.pdb
+
+# Local SDK/cache folders used by the PowerShell scripts
+/.dotnet/
+/.dotnet_home/
+/.nuget/
+/.appdata/
+/.test-data/
+/.tools/
+
+# IDE and operating-system files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userprefs
+.DS_Store
+Thumbs.db
+
+# Local runtime data and exports must never be committed
+usage-index.sqlite*
+config.json
+exports/

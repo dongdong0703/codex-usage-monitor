@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build and publish Windows release
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: src/CodexUsageMonitor/CodexUsageMonitor.csproj
+
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore .\src\CodexUsageMonitor\CodexUsageMonitor.csproj --configfile .\NuGet.Config
+
+      - name: Run self-tests
+        shell: pwsh
+        env:
+          CODEX_USAGE_DATA_DIR: ${{ runner.temp }}\codex-usage-monitor-tests
+          DOTNET_CLI_TELEMETRY_OPTOUT: 1
+        run: dotnet run --project .\src\CodexUsageMonitor -c Release --no-restore -- --self-test
+
+      - name: Publish single-file EXE
+        shell: pwsh
+        run: dotnet publish .\src\CodexUsageMonitor\CodexUsageMonitor.csproj -c Release -r win-x64 --self-contained true --no-restore -o .\artifacts\publish -p:UseSharedCompilation=false -warnaserror
+
+      - name: Validate version and package
+        shell: pwsh
+        run: |
+          $project = [xml](Get-Content -Raw .\src\CodexUsageMonitor\CodexUsageMonitor.csproj)
+          $version = [string]$project.Project.PropertyGroup.Version
+          if ("v$version" -ne "${{ github.ref_name }}") {
+            throw "Tag ${{ github.ref_name }} does not match project version v$version."
+          }
+          .\scripts\validate-plugin.ps1 -ExecutablePath .\artifacts\publish\codex-usage-monitor.exe
+          New-Item -ItemType Directory -Force .\release | Out-Null
+          Copy-Item .\artifacts\publish\codex-usage-monitor.exe .\release\CodexUsageMonitor.exe
+          $hash = (Get-FileHash .\release\CodexUsageMonitor.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content .\release\CodexUsageMonitor.exe.sha256 "$hash  CodexUsageMonitor.exe" -Encoding ascii
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CodexUsageMonitor-${{ github.ref_name }}-win-x64
+          path: |
+            release/CodexUsageMonitor.exe
+            release/CodexUsageMonitor.exe.sha256
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag .\release\CodexUsageMonitor.exe .\release\CodexUsageMonitor.exe.sha256 --clobber
+          } else {
+            gh release create $tag .\release\CodexUsageMonitor.exe .\release\CodexUsageMonitor.exe.sha256 --verify-tag --generate-notes --title "Codex Usage Monitor $tag"
+          }
