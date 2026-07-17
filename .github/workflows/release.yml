@@ -61,7 +61,7 @@ jobs:
           Set-Content .\release\CodexUsageMonitor.exe.sha256 "$hash  CodexUsageMonitor.exe" -Encoding ascii
 
       - name: Upload workflow artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: CodexUsageMonitor-${{ github.ref_name }}-win-x64
           path: |

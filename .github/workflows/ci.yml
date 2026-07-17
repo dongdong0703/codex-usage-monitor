@@ -47,7 +47,7 @@ jobs:
         run: .\scripts\validate-plugin.ps1 -ExecutablePath .\artifacts\publish\codex-usage-monitor.exe
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: CodexUsageMonitor-win-x64
           path: artifacts/publish/codex-usage-monitor.exe
