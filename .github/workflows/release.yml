@@ -25,7 +25,7 @@ jobs:
           fetch-depth: 0
 
       - name: Set up .NET 8
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v5
         with:
           dotnet-version: 8.0.x
           cache: true
@@ -61,7 +61,7 @@ jobs:
           Set-Content .\release\CodexUsageMonitor.exe.sha256 "$hash  CodexUsageMonitor.exe" -Encoding ascii
 
       - name: Upload workflow artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: CodexUsageMonitor-${{ github.ref_name }}-win-x64
           path: |
